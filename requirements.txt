@@ -4,3 +4,9 @@ pandas
 seaborn
 plotly
 dash
+pyserial
+pymodbus
+requests
+flask
+paho-mqtt
+asyncua
