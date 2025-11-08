@@ -1,0 +1,46 @@
+# 1 - docker virtual network
+# 2 - docker container with mongodb
+# 3 - docker container with python script running inside
+# 4 - docker container with HTTP REST server with GET endpoint
+
+services:
+  mongodb_container:
+    image: mongo:latest
+    container_name: mongodb_container
+    command: mongod --port 27018
+    # ports:
+    #   - "27018:27017"
+    networks:
+      - hw3_network
+    # environment:
+    #   - MONGO_INITDB_ROOT_USERNAME=admin
+    #   - MONGO_INITDB_ROOT_PASSWORD=password
+
+  python_script:
+    build: ./python_script
+    container_name: python_script_container
+    depends_on:
+      - mongodb_container
+    networks:
+      - hw3_network
+    environment:
+      - MONGO_HOST=mongodb_container
+      - MONGO_PORT=27018
+      - MONGO_DB=industrial_automation
+
+  rest_server:
+    build: ./rest_server
+    container_name: rest_server_container
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongodb_container
+    networks:
+      - hw3_network
+    environment:
+      - MONGO_URI=mongodb://mongodb_container:27018/
+      - MONGO_DB=industrial_automation
+
+networks:
+  hw3_network:
+    driver: bridge
